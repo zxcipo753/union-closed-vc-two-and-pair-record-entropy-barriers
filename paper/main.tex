@@ -1,0 +1,204 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,hmargin=1.0in,top=0.92in,bottom=0.92in]{geometry}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,enumitem}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Half-Frequency at VC Dimension Two and Entropy Barriers for Conditional Union Sampling in Union-Closed Families},
+  pdfauthor={Peiwei Wu and Qian Peng}
+}
+\raggedbottom
+\setlength{\emergencystretch}{1.4em}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\VC}{\operatorname{VC}}
+\newcommand{\TC}{\operatorname{TC}}
+
+\title{Half-Frequency at VC Dimension Two and Entropy Barriers for\\Conditional Union Sampling in Union-Closed Families}
+\author{Peiwei Wu \qquad Qian Peng\thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{\texttt{qianpeng@student.unimelb.edu.au}}.}}
+\date{December 11, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a finite union-closed family \(\F\) of distinct finite sets with nonempty union \(D\), write \(p_i = |\{A\in\F : i\in A\}|/|\F|\) and \(p_{\max} = \max_{i\in D} p_i\). We prove a short self-contained half-frequency theorem with complete equality classification for VC dimension at most two, together with three sharp quantitative barriers governing recent entropy, conditional count-record resampling, and positive-tilt Gibbs approaches to Frankl's union-closed sets conjecture. First, whenever \(\VC(\F)\le 2\) (whether or not \(\varnothing\in\F\)), we prove \(p_{\max}\ge 1/2\), with equality if and only if \(\F\) consists of all unions of one or two disjoint nonempty blocks including \(\varnothing\) (hence strict inequality holds for all empty-set-free families), and exhibit a \(\VC = 3\) family showing that the same minimal-transversal count drops to \(1/3\). Second, for the pair-record leading balance coefficient \(b(p)\) in conditional resampling, even after optimizing over all return counts \(j\ge 2\), all \(\theta\in[0,1]\), and discarding both nonnegative debits, we certify a unique sign transition \(p_*\in(0.42320, 0.42321)\) and necessary parameter bounds including \(T < 0.84\) at \(p = 0.40\). Third, for every rational \(0.38880 < \rho < 1/2\) and \(1 - \rho < \lambda < 2\rho - \rho^2\), we construct coordinate-transitive, separating, approximately union-closed set systems with uniform coordinate frequency tending to \(\rho\) for which count-record resampling loses linear entropy \(H(X) - H(Y) \ge \frac{1}{2}n[h(\rho) - h(\lambda)] - o(n)\) uniformly across \(2\le k\le n^{1/10}\) parents and all \(j\ge 2\) returns (and uniform random prefixes), whereas a middle-rank intersection coupling attains the optimal first-order entropy gain \(n[\log 2 - h(\rho)] + o(n)\) and the uniform exact union closure has frequency \(3/4 + o(1)\). Fourth, we construct separating exact union-closed lifts from any base family \(\F\) whose uniform maximum frequency stays arbitrarily close to \(p_{\max}(\F)\) while every coordinate frequency tends to \(1\) at activities \(z = 1 + o(1)\), ruling out dimension-independent Gibbs continuity transfers. No new general lower bound above \(0.38880\) is claimed.
+\end{abstract}
+
+\section{Introduction}
+Frankl's union-closed sets conjecture asserts that every finite union-closed family \(\F\) of distinct finite sets with nonempty ground union \(D = \bigcup_{A\in\F} A\) contains an element occurring in at least half of its members, i.e., \(p_{\max}(\F) \ge 1/2\). Following Gilmer's entropy breakthrough~\cite{gil22} and subsequent refinements via approximate union closure and conditional union sampling~\cite{cl22,saw22,bop23}, recent work pushed the general lower bound to \(0.382885\)~\cite{cs26}, \(0.3850905\)~\cite{ast26}, and \(0.38880\)~\cite{yz26}.
+
+This note records four exact structural and analytic results: (i) a direct proof of \(p_{\max}\ge 1/2\) for \(\VC(\F)\le 2\) without adjoining \(\varnothing\), including the exact equality classification and \(\VC = 3\) boundary (Section~\ref{sec:vc2}); (ii) an exact rational-interval ceiling on the relaxed pair-record balance coefficient of~\cite{yz26} (Section~\ref{sec:pair}); (iii) a coordinate-transitive, separating, approximately union-closed reconstruction counterexample defeating count-record resampling across growing numbers of parents and returns while solved to first order by middle-rank intersection coupling (Section~\ref{sec:recon}); and (iv) a separating Gibbs lift ruling out dimension-independent positive-tilt continuity transfers (Section~\ref{sec:gibbs}). Throughout, all entropies \(H(\cdot)\) and \(h(x) = -x\log x - (1-x)\log(1-x)\) are measured in nats. All finite arithmetic enclosures, resampling fiber checks, and exhaustive small-ground-set enumerations are verified by three pure-Python standard-library scripts in \texttt{verification/}.
+
+\section{Half-frequency and equality classification at VC dimension two}\label{sec:vc2}
+
+A subset \(T\subseteq D\) is \emph{shattered} by \(\F\) if \(\{A\cap T : A\in\F\} = 2^T\), and \(\VC(\F)\) is the maximum cardinality of a shattered set. Note that adjoining \(\varnothing\) to an empty-set-free family can increase \(\VC(\F)\) (for instance, the seven nonempty subsets of a \(3\)-set have VC dimension \(2\), rising to \(3\) when \(\varnothing\) is adjoined). The argument below works directly on \(\F\) without adding \(\varnothing\).
+
+\begin{lemma}[Minimal-transversal incidence bound]\label{lem:transversal}
+Let \(\F\) be a finite union-closed family with \(N = |\F|\ge 2\) and nonempty union \(D\). For any inclusion-minimal member \(A_0\in\F\), there exists a nonempty shattered set \(T\subseteq D\setminus A_0\) such that \(A_0\) is the unique member of \(\F\) disjoint from \(T\). Writing \(k = |T|\) and \(d_i = N p_i\), every inclusion-minimal transversal \(T\subseteq D\setminus A_0\) of \(\{A\setminus A_0 : A\in\F\setminus\{A_0\}\}\) satisfies \(k\le \VC(\F)\) and
+\begin{equation}\label{eq:vcinc}
+\sum_{i\in T} d_i \ge N + (k - 2)2^{k-1}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Every \(A\in\F\setminus\{A_0\}\) meets \(D\setminus A_0\) by minimality of \(A_0\). Let \(T\subseteq D\setminus A_0\) be an inclusion-minimal transversal of these \(N - 1\) sets. For each \(i\in T\), minimality supplies a witness \(W_i\in\F\) with \(W_i\cap T = \{i\}\). Taking unions of witnesses realizes every nonempty subset of \(T\) as a trace, while \(A_0\cap T = \varnothing\) gives the unique empty trace; hence \(T\) is shattered and \(k\le \VC(\F)\). Counting \(1\) incidence for each of the \(N - 1\) members hitting \(T\) plus at least \(|S| - 1\) extra incidences for one representative of each nonempty trace \(S\subseteq T\) gives
+\[
+\sum_{i\in T} d_i \ge (N - 1) + \sum_{\varnothing\ne S\subseteq T}(|S| - 1) = (N - 1) + k 2^{k-1} - (2^k - 1) = N + (k - 2)2^{k-1}. \qedhere
+\]
+\end{proof}
+
+\begin{theorem}[Half-frequency at \(\VC(\F)\le 2\)]\label{thm:vc2}
+If \(\VC(\F)\le 2\), then \(p_{\max}(\F)\ge 1/2\), whether or not \(\varnothing\in\F\). Equality holds if and only if \(\F\) is the family of all unions of one or two disjoint nonempty blocks (including \(\varnothing\)). In particular, every empty-set-free union-closed family with \(\VC(\F)\le 2\) satisfies \(p_{\max}(\F) > 1/2\).
+\end{theorem}
+
+\begin{proof}
+If \(N = 1\) then \(p_{\max} = 1\). Assume \(N\ge 2\) and apply Lemma~\ref{lem:transversal}, giving \(k = |T|\in\{1, 2\}\). If \(T = \{i\}\), then \(d_i = N - 1 \ge N/2\), with equality only at \(N = 2\); since the two members are nested and any element of the smaller occurs twice, the smaller member must be \(\varnothing\), giving one block.
+
+If \(T = \{i, j\}\),~\eqref{eq:vcinc} gives \(d_i + d_j \ge N\), so \(\max(p_i, p_j)\ge 1/2\). Suppose \(p_{\max}\le 1/2\); then \(N\) is even and \(d_i = d_j = N/2\). Let \(c_S = |\{A\in\F : A\cap T = S\}|\). Since \(c_\varnothing = 1\) and \(c_{\{i\}} + c_{\{i,j\}} = c_{\{j\}} + c_{\{i,j\}} = N/2\) while \(c_\varnothing + c_{\{i\}} + c_{\{j\}} + c_{\{i,j\}} = N\), we get \(c_{\{i,j\}} = 1\) (uniquely the top set \(D\)) and \(c_{\{i\}} = c_{\{j\}} = N/2 - 1 \ge 1\). For any \(x\in D\), if both singleton classes contained a member omitting \(x\), their union would omit \(x\) while having trace \(\{i,j\}\), contradicting \(c_{\{i,j\}} = 1\). Hence \(x\) belongs to every member of at least one singleton class and to \(D\), exhausting its budget \(d_x\le N/2\) and forcing \(x\notin A_0\) and \(x\) absent from the other singleton class. Thus \(A_0 = \varnothing\), all members in each singleton class coincide (so \(N/2 - 1 = 1\)), and the two singleton members partition \(D\). Conversely, all unions of one or two disjoint nonempty blocks have \(\VC\le 2\) and uniform frequency \(1/2\).
+\end{proof}
+
+\begin{remark}[Sharpness of~\eqref{eq:vcinc} at \(\VC = 3\)]
+Take distinguished points \(\{1, 2, 3\}\) and three disjoint ordered blocks \(E_1, E_2, E_3\) of size \(l\ge 1\) (\(E = E_1\cup E_2\cup E_3\)). Form \(\F\) from \(\varnothing\), the \(l+1\) sets \(\{i\}\cup (E\setminus E_i)\cup P\) for each \(i\in\{1,2,3\}\) and each initial segment \(P\subseteq E_i\), and \(S\cup E\) for each \(S\subseteq\{1,2,3\}\) with \(|S|\ge 2\). Then \(\F\) is union-closed with \(|\F| = 3l + 8\), \(\VC(\F) = 3\), and equality in~\eqref{eq:vcinc} for \(T = \{1,2,3\}\) with \(p_1 = p_2 = p_3 = (l+4)/(3l+8) \to 1/3\) as \(l\to\infty\) (while exterior points have frequency \(> 1/2\)).
+\end{remark}
+
+\section{Sign transition of the relaxed pair-record balance coefficient}\label{sec:pair}
+
+In the conditional pair-record balance identity of~\cite{yz26}, with \(s = 1 - p\), \(\gamma = 2s - 1\), \(d_0 = h(s^2) - h(s)\), \(a_j = 2^{-j}\) (\(j\ge 2\)), mixing weights \(w_j\ge 0\) (\(\sum w_j = 1\), \(\bar{a} = \sum w_j a_j\)), \(\nu = -1 + 2s\bar{a}/\gamma\), parameter \(T\ge 0\), \(\theta\in[0,1]\) (\(r = 1 - \theta\)), and nonnegative debits \(\epsilon, d\), the leading site coefficient is
+\[
+b(p) = \sum_j w_j h\bigl(s^2 + 2a_j s(1-s)\bigr) - h(s) + (\nu + T)d_0 + T\gamma\bigl[h(\theta s + r s^2) - h(s)\bigr] - \theta\epsilon - rd.
+\]
+Relaxing the search by allowing arbitrary mixtures over all integer return counts \(j\ge 2\), arbitrary \(\theta\in[0,1]\), arbitrary \(T\ge 0\), and setting \(\epsilon = d = 0\) bounds \(b(p)\) above by \(\sum_j w_j g_s(2^{-j}) + T B_s\), where
+\[
+g_s(a) = h\bigl(s^2 + 2as(1-s)\bigr) - h(s^2) + \frac{2s}{2s-1} d_0 a, \qquad
+B_s = d_0 + (2s - 1)\bigl[\log 2 - h(s)\bigr].
+\]
+
+\begin{theorem}[Sharp sign transition and \(T\)-ceilings for the relaxed pair-record balance]\label{thm:pair}
+On \(p\in[0.39, 1/2)\) (i.e., \(s = 1 - p \in (1/2, 0.61]\)):
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item \(B_s < 0\) throughout \((1/2, 0.61]\), and \(g_s(a)\) is strictly concave on \([0, 1/4]\) with \(g_s(0) = 0\) and \(g'_s(0) = \frac{2s}{2s-1}K(s)\), where \(K(s) = h(s^2) - h(s) + (1-s)(2s-1)h'(s^2)\).
+\item \(K'(s) > 0\) on \((1/2, 0.61]\), so there is a unique critical frequency \(p_*\in (0.42320, 0.42321)\) such that \(\sup_{w, T\ge 0}(\sum_j w_j g_s(2^{-j}) + T B_s) > 0\) if and only if \(p < p_*\).
+\item Rational tangency envelopes \(h(y)\le h(x) + (y-x)h'(x)\) certify the following necessary conditions for a positive relaxed leading coefficient: \(T < 6.50\) at \(p = 0.390\), \(T < 1.82\) at \(p = 0.395\), \(T < 0.84\) at \(p = 0.400\), and \(T < 0.011\) at \(p = 0.420\) (whereas the certificate of~\cite{yz26} at \(p = 0.38880\) uses \(T = 9.55\)).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Both \(h(s^2) - h(s)\) and \((2s-1)[\log 2 - h(s)]\) are increasing on \([1/2, 0.61]\), and exact rational logarithm enclosures verify \(B_{0.61} < 0\). Differentiating gives \(K'(s) = (3 - 2s)h'(s^2) - h'(s) - \frac{2(2s-1)}{s(1+s)}\). On \([1/2, 0.61]\), \(h'(s^2)\ge h'(0.61^2) > 1/2\) and \(h'(s)\le 0\), so \(K'(s) > 1.78/2 - 0.44/0.75 > 0\). Exact rational enclosures confirm \(K(1 - 0.42320) \in (1.204590\times 10^{-5}, 1.204593\times 10^{-5}) > 0\) and \(K(1 - 0.42321) \in (-5.2451\times 10^{-7}, -5.2448\times 10^{-7}) < 0\), pinning \(p_*\) uniquely. Applying the tangent upper bound at rational \(x\in\{0.47472, 0.45753, 0.43907, 0.34975\}\) makes \(g_s(a)\) affine from above on \([0, 1/4]\); checking both endpoints yields the stated upper bounds on \(T\).
+\end{proof}
+
+\section{Reconstruction obstruction for count-record resampling and optimal coupling}\label{sec:recon}
+
+Given \(k\ge 2\) independent copies \(X^1,\dots,X^k\) of a distribution on subsets of a ground set, retain on a subset \(V\) of visible coordinates their presence counts \(C_i = \sum_{r=1}^k \ind_{i\in X^r}\) and on \(V^c\) their union. Conditioned on this record, draw \(j\ge 2\) conditionally independent ordered \(k\)-tuples and let \(Y\) be the union of the first arm of each return. Writing \(M_{k,j}(q) = \sum_{t=0}^k \binom{k}{t} q^t(1-q)^{k-t}(t/k)^j\) for the exact one-site omission probability, on any uniform law over an exact union-closed family (with \(a(v)\) counting members of trace \(v\) on \(V\)), subtracting total correlations yields the exact identity
+\[
+\sum_{i\in V}\bigl[h(M_{k,j}(q_i)) - h(q_i)\bigr] = \TC(Y_V) - \TC(X_V) + \E\log a(X_V) - \E\log a(Y_V) - D(P_{Y_V}\Vert P_{X_V}),
+\]
+and for full counts \(\TC(X^1\mid C_k) = \TC(X^1) + \TC(C_{k-1}) - \TC(C_k)\). Although product laws \(\mathrm{Ber}(p)^{\otimes n}\) show positive full-count resampling gain throughout \(p < (5 - \sqrt{17})/2 \approx 0.4384\), correlated approximately union-closed families behave oppositely.
+
+\begin{theorem}[Count-record reconstruction obstruction and optimal intersection coupling]\label{thm:recon}
+Fix rational \(0.38880 < \rho < 1/2\) and rational \(\lambda\) with \(1 - \rho < \lambda < 2\rho - \rho^2\). For every fixed \(0 < \alpha\le 1\), there is an explicit sequence of uniform laws \(X\) on coordinate-transitive, separating set systems on \(nM\) visible coordinates (\(M = n^{1/2}\), \(s = n^{1/10}\)) such that:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item Every coordinate frequency equals \(\rho + o(1)\), and two independent samples have a supported union with probability \(1 - O(n^{-1})\).
+\item Retaining each coordinate independently with probability \(\alpha\) (or taking a uniform random prefix of density at least \(\alpha\)) and forming the count-record resampling output \(Y\) incurs linear entropy loss uniformly for all \(2\le k\le n^{1/10}\) and every \(j\ge 2\):
+\[
+H(X) - H(Y) \ge \frac{1}{2}n\bigl[h(\rho) - h(\lambda)\bigr] - o(n).
+\]
+Meanwhile, a common-trace union \(W\) of two independent completions of the mask satisfies \(|H(W) - H(X)| = o(1)\), so any independently chosen mixture of independent unions, count-record pools, and common-trace unions has entropy gain at most \(o(1)\).
+\item By contrast, coupling two low inputs \((A, S)\) and \((A', S)\) with the same label set and prescribed union size \(|A\cup A'| = n/2\) attains the exact first-order optimum over all two-parent couplings:
+\[
+H(X\cup X') - H(X) = n\bigl[\log 2 - h(\rho)\bigr] + o(n).
+\]
+\item The uniform exact union closure of the family has coordinate frequency \(3/4 + o(1)\).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Put \(r = \rho n\), \(b = \lambda n\), and encode \((A, S)\subseteq [n]\times [M]\) by \(\phi(A, S)_{it} = \ind_{\{i\in A\text{ or }t\in S\}}\), which preserves unions: \(\phi(A,S)\cup\phi(A',S') = \phi(A\cup A', S\cup S')\). Form the family from all low words (\(|A|=r, |S|=s\), count \(L = \binom{n}{r}\binom{M}{s}\)) and all distinct high words (\(|A|\ge b\), arbitrary \(S\), count \(B\le 2^M e^{n h(\lambda)}\)). Since \(1 - \rho < \lambda\) implies \(h(\rho) > h(\lambda)\), \(\delta = B/(L+B)\) decays exponentially in \(n\), coordinate frequency is \(\rho + (1-\rho)s/M + O(\delta) = \rho + o(1)\), and Chebyshev on \(|A\cup A'|\) bounds \(\Pr(|A\cup A'| < b) \le \frac{\rho^2(1-\rho)^2}{(n-1)(2\rho-\rho^2-\lambda)^2} = O(n^{-1})\), proving~(1).
+
+With exception probability \(\eta = k\delta + \binom{k}{2}(s^2/M + u) + v = o(1)\) (where \(v = n(1-\alpha)^{M-ks} + ks(1-\alpha)^{n-r} + \binom{k}{2}s^2(1-\alpha^2)^{2(b-r)} + kn(1-\alpha)^s\)), all \(k\) parents are low with disjoint labels and pairwise unions \(\ge b\), and four mask-coverage conditions hold: (i) every data position has an observed inactive label (identifying exact data counts \(c_i\) with \(\sum c_i = kr\), forcing every compatible alternative tuple to be low); (ii) every active label sees an omitted data position (detecting all \(ks\) active labels); (iii) every pair of active labels from distinct parents sees a distinguishing data position (uniquely grouping labels into \(k\) rows); and (iv) every parent sees an active label at every data position (recovering every data bit). Thus the unordered \(k\)-tuple of parents is uniquely determined by the count record, even after adjoining the exterior union. Hence each return arm is uniform over the \(k\) original parents; with probability \(1 - k^{1-j}\ge 1/2\), at least two arms differ and their union falls in the high class of size \(B\). Conditioning on the three outcome classes gives \(H(X) - H(Y) \ge \frac{1-\eta}{2}\log(L/B) - \eta\log(D_0/L) - \log 3 = \frac{1}{2}n[h(\rho)-h(\lambda)] - o(n)\). The common-trace completion similarly identifies a low word with failure probability \(e = \delta + n(1-\alpha)^{M-s} + M(1-\alpha)^{n-r} = o(1)\), proving~(2) (and uniform random prefixes follow by embedding a Bernoulli-\((\alpha/2)\) mask).
+
+For~(3), symmetry of the fixed-overlap relation preserves both uniform marginals and places low-branch outputs uniformly on the \((n/2)\)-layer disjoint from the high class, yielding \(H(X\cup X') - H(X) = (1-\delta)\log(\binom{n}{n/2}/\binom{n}{r}) = n[\log 2 - h(\rho)] + o(n)\), matching the global support ceiling \((n+M)\log 2\). For~(4), the exact closure consists of all \((A,S)\) with \(|A|\ge r, |S|\ge s\) plus high words; comparing with independent fair subsets via Chebyshev bounds the discarded mass by \(O(n^{-1} + M^{-1})\), giving frequency \(3/4 + o(1)\).
+\end{proof}
+
+At the explicit finite parameters \(\rho = 39/100\), \(\lambda = 62/100\), \(n = 10^{14}\), \(M = 10^9\), and \(s = 128\), exact rational enclosures in \texttt{verify\_\allowbreak entropy.py} certify coordinate frequency inside \((0.3900000780,\, 0.3900000782)\), count-record loss exceeding \(23n/10000\), mixture gain below \(2\times 10^{-24}\) nat, middle-rank coupling gain exceeding \(3n/125\), and exact closure frequency within \(10^{-8}\) of \(3/4\) across all \(2\le k\le 8\), \(j\ge 2\), and \(\alpha\in[1/2, 1]\).
+
+\section{Positive-tilt Gibbs discontinuity on separating exact families}\label{sec:gibbs}
+
+Under the exponential tilt weighting each member \(A\in\F\) by \(z^{|A|}\) (\(z = e^\beta\)), differentiating the conditional partition sums gives
+\[
+\log\frac{p_i(e^\beta)}{1 - p_i(e^\beta)} - \log\frac{p_i(1)}{1 - p_i(1)} = \int_0^\beta \bigl[\E_t(|A|\mid i\in A) - \E_t(|A|\mid i\notin A)\bigr]\,dt.
+\]
+One might hope to transfer a positive-tilt threshold (e.g., \(p_{\max}(e^\beta) > 1/2\) at fixed \(\beta > 0\)) to uniform \(z=1\) via a dimension-independent modulus of continuity. The next proposition rules this out even on separating exact union-closed families.
+
+\begin{proposition}[Discontinuous positive-tilt Gibbs lift]\label{prop:gibbs}
+From any finite union-closed family \(\F\) on \(d\) active coordinates with \(N = |\F|\ge 2\), there exists a sequence of separating, exactly union-closed families \(\F_a\) whose uniform maximum frequency tends to \(p_{\max}(\F)\), while at activities \(z_a = 1 + 1/a \to 1^+\) \emph{every} coordinate frequency of \(\F_a\) tends to \(1\).
+\end{proposition}
+
+\begin{proof}
+Take the \(m\)-fold Cartesian product of \(\F\), clone each coordinate \(w\ge 2\) times (giving \(D = mdw\) coordinates), and adjoin all \(D\) coatoms of size \(D - 1\). The coatoms separate every pair of coordinates and preserve union closure. With \(Z(z) = \sum_{A\in\F} z^{|A|}\), the partition sum and clone occurrence numerator are
+\[
+Z_D(z) = Z(z^w)^m + D z^{D-1}, \qquad N_{i,D}(z) = Z(z^w)^m p_i(z^w) + (D - 1) z^{D-1}.
+\]
+Setting \(m = a\), \(w = a^2\), and \(z = 1 + 1/a\) gives \(D = d a^3 = o(N^a)\), so at \(z = 1\) every frequency lies within \(D/(N^m + D) = o(1)\) of \(p_i(1)\). At \(z = 1 + 1/a\), \(z^w = (1 + 1/a)^{a^2}\ge 2^a \to\infty\), so the unique top member of \(\F\) dominates \(Z(z^w)\), pushing \(p_i(z^w)\to 1\); as a weighted average of \(p_i(z^w)\) and \(1 - 1/D\), every tilted coordinate frequency tends to \(1\).
+\end{proof}
+
+For \(\F = \{\varnothing, \{1\}\}\), \(m = 32\), and \(w = 1000\) (\(D = 32{,}000\) coordinates), integer-power checks confirm uniform frequency in \((1/2, 0.50001)\) while every coordinate frequency at \(z = 101/100\) exceeds \(0.9999\).
+
+\section{Computational verification and author contributions}
+
+All finite rational enclosures, exact resampling fiber identities, exhaustive small-ground-set enumerations (all \(5{,}092\) labeled union-closed families through \(4\) points plus \(15{,}222\) structured families on \(5\) and \(6\) points), rectangular decoding tests, and integer-power Gibbs checks are verified by the pure-Python standard-library suite in \texttt{verification/} (\texttt{verify\_all.py}, invoking \texttt{verify\_entropy.py}, \texttt{verify\_resampling.py}, and \texttt{verify\_structure.py}; zero \texttt{assert} statements; byte-identical output under \texttt{python3 -I -B} and \texttt{python3 -O -I -B}).
+
+\paragraph{Author contributions and use of AI.}
+Peiwei Wu and Qian Peng conceived the research program, posed the problem, directed the proof strategy, and take responsibility for the content of the paper. AI assistants (Codex and Antigravity) contributed to proof exploration, verification scripting, and manuscript drafting.
+
+\begin{thebibliography}{9}
+
+\bibitem{ast26}
+A.~Astronage,
+\emph{A strict \(38.50905\%\) frequency bound for union-closed families},
+Hexagon preprint 2612.00374, December 2026.
+
+\bibitem{bop23}
+R.~B.~Boppana,
+\emph{Useful bounds on the binary entropy function},
+arXiv:2301.09664, 2023.
+
+\bibitem{cl22}
+Z.~Chase and S.~Lovett,
+\emph{Approximate union closed conjecture},
+arXiv:2211.11689, 2022.
+
+\bibitem{cs26}
+S.~Costa and A.~Sadhu,
+\emph{Beyond Liu's \(0.382709\) threshold for the union-closed sets conjecture},
+arXiv:2610.02295, October 2026.
+
+\bibitem{gil22}
+J.~Gilmer,
+\emph{A constant lower bound for the union-closed sets conjecture},
+arXiv:2211.09055, 2022.
+
+\bibitem{saw22}
+W.~Sawin,
+\emph{An improved lower bound for the union-closed sets conjecture},
+arXiv:2211.11504, 2022.
+
+\bibitem{yz26}
+Y.~Yang and Y.~Zhang,
+\emph{A frequency bound of \(0.3888\) for union-closed families},
+Hexagon preprint 2612.01098, December 2026.
+
+\end{thebibliography}
+
+\end{document}
